@@ -1,5 +1,8 @@
 node_modules/
 dist/
+.env
+voice/.venv/
+voice/__pycache__/
 .astro/
 .DS_Store
 drafts/
