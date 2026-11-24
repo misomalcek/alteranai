@@ -34,6 +34,12 @@
     <footer>
       <div id="viz" class="viz" hidden></div>
       <div class="controls">
+        <button class="mode-toggle" id="modeToggle" title="Conversation mode (C)" aria-label="Toggle conversation mode">
+          <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span class="label">conversation</span>
+        </button>
         <button id="mic" class="mic" title="Click to talk (or press Space)">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
             <rect x="9" y="3" width="6" height="11" rx="3"/>
@@ -45,7 +51,15 @@
           <button type="submit" class="send" title="Send">→</button>
         </form>
         <select id="voice" class="voice mono" title="Orpheus voice"></select>
+        <div class="lang-toggle" id="langToggle" title="Language (L)" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button class="lang-btn" data-lang="sk" aria-pressed="false">SK</button>
+        </div>
         <button id="reset" class="ghost mono" title="New session">reset</button>
+      </div>
+      <div class="conv-indicator" id="convIndicator" hidden>
+        <span class="pulse-ring"></span>
+        <span class="state-label" id="convState">listening…</span>
       </div>
       <div class="meta mono dim">
         <span id="hint">free tier · groq whisper + gpt-oss + orpheus · local bm25 over alteranai.com</span>

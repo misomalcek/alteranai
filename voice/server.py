@@ -59,15 +59,15 @@ async def reset(request: Request):
     return {"ok": True}
 
 
-async def _turn(sid: str | None, question: str, voice: str | None) -> JSONResponse:
+async def _turn(sid: str | None, question: str, voice: str | None, lang: str = "en") -> JSONResponse:
     t0 = time.perf_counter()
     sid, s = _session(sid)
     passages = corpus.search(question, k=5)
     t_ret = time.perf_counter()
     context = agent.build_context(passages)
-    reply, provider = await agent.complete(s["history"], question, context)
+    reply, provider = await agent.complete(s["history"], question, context, lang)
     t_llm = time.perf_counter()
-    audio, mime, tts_provider = await agent.speak(reply, voice)
+    audio, mime, tts_provider = await agent.speak(reply, voice, lang)
     t_tts = time.perf_counter()
     s["history"] += [{"role": "user", "content": question}, {"role": "assistant", "content": reply}]
     _trim(s)
@@ -101,19 +101,23 @@ async def turn(
     session_id: str | None = Form(None),
     text: str | None = Form(None),
     voice: str | None = Form(None),
+    lang: str | None = Form(None),
 ):
     """One conversation turn. Multipart with `audio` (voice) or `text` (typed)."""
+    lang = lang or "en"
     try:
         if audio is not None:
             t0 = time.perf_counter()
             data = await audio.read()
             if len(data) < 1000:
                 return JSONResponse({"error": "recording too short"}, status_code=400)
-            transcript = await agent.transcribe(data, audio.filename or "audio.webm")
+            # Pass language hint to Whisper for better accuracy
+            stt_lang = "sk" if lang == "sk" else "en"
+            transcript = await agent.transcribe(data, audio.filename or "audio.webm", stt_lang)
             stt_ms = round((time.perf_counter() - t0) * 1000)
             if not transcript:
                 return JSONResponse({"error": "no speech detected", "stt_ms": stt_ms}, status_code=422)
-            resp = await _turn(session_id, transcript, voice)
+            resp = await _turn(session_id, transcript, voice, lang)
             import json
             body = json.loads(resp.body)
             body["stt_ms"] = stt_ms
@@ -121,7 +125,7 @@ async def turn(
             body["timings_ms"]["total"] += stt_ms
             return JSONResponse(body)
         if text:
-            return await _turn(session_id, text.strip(), voice)
+            return await _turn(session_id, text.strip(), voice, lang)
         return JSONResponse({"error": "provide audio or text"}, status_code=400)
     except Exception as e:
         return JSONResponse({"error": str(e)[:500]}, status_code=502)

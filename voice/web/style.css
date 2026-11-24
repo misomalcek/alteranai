@@ -73,7 +73,7 @@ main {
 footer { border-top: 1px solid var(--line); padding-top: 12px; }
 .viz { display: flex; align-items: center; justify-content: center; gap: 3px; height: 34px; margin-bottom: 8px; }
 .viz i { width: 3px; background: var(--cyan); border-radius: 2px; height: 4px; transition: height .06s linear; }
-.controls { display: flex; align-items: center; gap: 12px; }
+.controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .mic {
   width: 62px; height: 62px; border-radius: 50%; flex: none;
   border: 1.5px solid var(--green); background: rgba(0, 255, 157, .06);
@@ -84,8 +84,10 @@ footer { border-top: 1px solid var(--line); padding-top: 12px; }
 .mic.rec { border-color: #ff5d5d; color: #ff5d5d; background: rgba(255, 93, 93, .1); animation: pulse 1.2s infinite; }
 .mic.busy { border-color: var(--ghost); color: var(--ghost); cursor: wait; animation: none; }
 .mic.speaking { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 239, 252, .08); }
+.mic.conversation { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 239, 252, .12); animation: pulse-cyan 2s infinite; }
 @keyframes pulse { 50% { box-shadow: 0 0 22px rgba(255, 93, 93, .45); } }
-.textform { flex: 1; display: flex; gap: 8px; }
+@keyframes pulse-cyan { 50% { box-shadow: 0 0 28px rgba(0, 239, 252, .4); } }
+.textform { flex: 1; display: flex; gap: 8px; min-width: 180px; }
 .textform input {
   flex: 1; background: var(--panel); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px 14px; color: var(--fg);
@@ -106,12 +108,80 @@ footer { border-top: 1px solid var(--line); padding-top: 12px; }
   border-radius: 10px; padding: 8px 12px; font-size: 11px; cursor: pointer;
 }
 .ghost:hover { color: var(--fg); border-color: var(--ghost); }
+
+/* Language toggle */
+.lang-toggle {
+  display: flex; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; overflow: hidden; padding: 2px;
+}
+.lang-btn {
+  padding: 10px 16px; font-size: 11px; font-family: "JetBrains Mono", monospace;
+  cursor: pointer; color: var(--dim); background: none; border: none;
+  transition: all .15s ease;
+  min-width: 44px; min-height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.lang-btn:hover { color: var(--fg); }
+.lang-btn:active { transform: scale(0.95); }
+.lang-btn.active { color: var(--bg); background: var(--cyan); font-weight: 600; }
+.lang-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Mode toggle */
+.mode-toggle {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; cursor: pointer; color: var(--dim);
+  transition: all .15s ease;
+  min-height: 44px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.mode-toggle:hover { color: var(--fg); border-color: var(--ghost); }
+.mode-toggle:active { transform: scale(0.98); }
+.mode-toggle.active { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
+.mode-toggle.active .icon { stroke: var(--bg); }
+.mode-toggle .label { font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .1em; }
+.mode-toggle:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Conversation indicator */
+.conv-indicator {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 34px; margin-bottom: 8px; color: var(--dim);
+  font-family: "JetBrains Mono", monospace; font-size: 11px;
+}
+.pulse-ring {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--cyan); opacity: .6;
+  animation: ring-pulse 2s ease-out infinite;
+}
+@keyframes ring-pulse {
+  0% { transform: scale(1); opacity: .6; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+.conv-indicator.processing .pulse-ring { animation: none; border-color: var(--ghost); opacity: .4; }
+.conv-indicator.speaking .pulse-ring { border-color: var(--green); animation: ring-pulse-green 1.5s ease-out infinite; }
+@keyframes ring-pulse-green {
+  0% { transform: scale(1); opacity: .6; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
 .meta {
   display: flex; justify-content: space-between; gap: 10px;
   font-size: 10.5px; margin-top: 10px; flex-wrap: wrap;
 }
 @media (max-width: 640px) {
   .voice, .ghost { display: none; }
+  .mode-toggle .label { display: none; }
   h1 { font-size: 20px; }
   .msg { max-width: 94%; }
+  .controls { gap: 8px; justify-content: center; }
+  .mic { width: 56px; height: 56px; }
+  .textform { min-width: 0; flex: 1 1 100%; order: 10; }
+  .mode-toggle, .lang-toggle { flex: 0 0 auto; }
+  .mode-toggle { padding: 10px 12px; }
+  .lang-btn { padding: 10px 14px; min-width: 48px; }
 }
